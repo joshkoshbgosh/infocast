@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.tsbuildinfo/
+.built/
+*.elc
+*.sock
+.DS_Store

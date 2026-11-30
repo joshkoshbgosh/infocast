@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": ["test", "examples/**/*.ts"],
+  "references": [{ "path": "tsconfig.src.json" }],
+  "compilerOptions": {
+    "noEmit": true,
+    "tsBuildInfoFile": ".tsbuildinfo/test.tsbuildinfo",
+    "types": ["node"]
+  }
+}
