@@ -409,13 +409,24 @@ Returns the parsed JSON response alist, or signals an error if not running."
       (user-error "Cannot find %s" entry))
     entry))
 
+(defun infocast--resolve-node ()
+  "Find `node' executable, checking `exec-path' and NVM installs."
+  (or (executable-find "node")
+      (car (last (sort (file-expand-wildcards
+                        (expand-file-name "~/.config/nvm/versions/node/*/bin/node"))
+                       #'string<)))
+      "node"))
+
 ;;;###autoload
 (defun infocast (&optional manifest-path)
   "Launch InfoCast Studio, optionally loading compiled MANIFEST-PATH."
   (interactive)
   (infocast-register-handlers)
   (let* ((entry (infocast--daemon-entry))
-         (cmd (append infocast-node-command
+         (node-cmd (if (equal infocast-node-command '("node"))
+                       (list (infocast--resolve-node))
+                     infocast-node-command))
+         (cmd (append node-cmd
                       (list entry "--stdio")
                       (when infocast-state-dir
                         (list "--state-dir" (expand-file-name infocast-state-dir)))
@@ -424,12 +435,12 @@ Returns the parsed JSON response alist, or signals an error if not running."
     (when (and infocast--connection
                (effect-ui-connection-process infocast--connection)
                (process-live-p (effect-ui-connection-process infocast--connection)))
-      (effect-ui-stop infocast--connection))
-    (setq infocast--connection
-          (effect-ui-start-process
-           "infocast"
-           cmd
-           :cwd infocast-package-root))
+      (if (fboundp 'effect-ui-stop)
+          (effect-ui-stop infocast--connection)
+        (delete-process (effect-ui-connection-process infocast--connection))))
+    (let ((default-directory infocast-package-root))
+      (setq infocast--connection
+            (effect-ui-start-process "infocast" cmd)))
     (infocast-global-mode 1)
     (message "Started InfoCast Studio")))
 

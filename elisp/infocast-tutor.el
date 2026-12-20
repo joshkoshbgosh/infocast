@@ -55,7 +55,7 @@
             (goto-char (point-min))))
         (unless noninteractive
           (display-buffer buf))
-        `((delivered . :json-false)
+        `((delivered . :false)
           (buffer . ,(buffer-name buf))
           (note . "No active agent-shell session found; prompt placed in *InfoCast Tutor Prompt*."))))))
 
